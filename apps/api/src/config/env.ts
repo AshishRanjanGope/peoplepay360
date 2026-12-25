@@ -9,13 +9,14 @@ dotenv.config();
 const envSchema = z.object({
   TRUST_PROXY: z.enum(['true', 'false']).default('false'),
   DEMO_MODE: z.enum(['true', 'false']).default('false'),
+  PORTFOLIO_READ_ONLY: z.enum(['true', 'false']).default('false'),
   DEV_SEED_PASSWORD: z.string().min(1).optional(),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   API_PORT: z.coerce.number().default(4000),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   TEST_DATABASE_URL: z.string().optional(),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must be at least 32 characters'),
-  CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
+  CLIENT_ORIGIN: z.string().default(process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173'),
   COMPANY_NAME: z.string().default('OXP Pvt Ltd'),
   COMPANY_CURRENCY: z.string().default('INR'),
   COMPANY_TIMEZONE: z

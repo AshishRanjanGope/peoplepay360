@@ -4,8 +4,9 @@ import { disconnectPrisma } from './lib/prisma.js';
 
 const app = createApp();
 
-const server = app.listen(env.API_PORT, () => {
-  console.log(`Server listening on port ${env.API_PORT} in ${env.NODE_ENV} mode`);
+const port = Number(process.env.PORT || env.API_PORT);
+const server = app.listen(port, () => {
+  console.log(`Server listening on port ${port} in ${env.NODE_ENV} mode`);
 });
 
 const gracefulShutdown = async (signal: string) => {

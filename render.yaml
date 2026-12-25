@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: peoplepay360
+    runtime: node
+    region: singapore
+    plan: free
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: npm ci --include=dev && npm run prisma:generate && npm run build --workspace=packages/shared && npm run build
+    startCommand: npm exec --workspace=apps/api -- prisma migrate deploy && node scripts/portfolio-seed.cjs && npm run start --workspace=apps/api
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.22.0"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DEMO_MODE
+        value: "true"
+      - key: PORTFOLIO_READ_ONLY
+        value: "true"
+      - key: VITE_PORTFOLIO_READ_ONLY
+        value: "true"

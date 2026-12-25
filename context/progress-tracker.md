@@ -207,3 +207,5 @@ Update this file after every meaningful implementation change.
 
 
 - [2026-12-26] [Codex] Added optional demo login, Neha Joshi as Employee 2, a separate June-November 2026 demo seed, and reduced-motion-aware dashboard animations.
+
+- [2026-12-26] [Codex] Prepared a Render free web service blueprint, automatic demo initialization, production SPA routing and a read-only portfolio mode. Tested all six logins against a fresh local database.

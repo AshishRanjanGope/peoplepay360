@@ -184,7 +184,9 @@ export default function Login() {
               <hr className="border-border mb-6" />
               <div className="text-center space-y-2">
                 <p className="text-sm font-medium text-mutedText">
-                  Accounts are created by an administrator.
+                  {import.meta.env.VITE_PORTFOLIO_READ_ONLY === 'true'
+                    ? 'Explore sample data in a read-only workspace.'
+                    : 'Accounts are created by an administrator.'}
                 </p>
               </div>
             </div>

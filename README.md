@@ -187,15 +187,13 @@ npm run dev:web    # Terminal 2: Frontend UI  -> http://localhost:5173
 | **Employee** | `employee@peoplepay360.dev` | Self portal, live punch widget in navbar, leave requests |
 | **Employee 2** | `employee2@peoplepay360.dev` | Neha Joshi, available after `npm run db:demo` |
 
-### Hosting the interactive demo
+### Hosting the portfolio demo
 
-**Every visitor can sign in as an administrator and change data.** Use a dedicated disposable database, a separate session secret, and a test mail sink. Never point the demo at real employee records or live email delivery. Disabling the picker does not revoke existing sessions or remove seeded credentials.
+Use the [Render Blueprint](https://dashboard.render.com/blueprint/new?repo=https://github.com/AshishRanjanGope/peoplepay360) with a fresh, dedicated Neon Postgres database. Supply its direct connection URL as `DATABASE_URL` in Render. Keep credentials out of Git. The blueprint uses the free web service, creates a session secret, and deploys commits to `main`.
 
-1. Set `DEMO_MODE=true` for the API and demo seed. The default is off. Supply the same `DATABASE_URL` and optional `DEV_SEED_PASSWORD` to both seeds and the API through the process environment.
-2. For a fresh database run `npm ci`, `npm run prisma:generate`, `npm run build --workspace=packages/shared`, and `npm exec --workspace=apps/api -- prisma migrate deploy`.
-3. Run `npm run db:seed` once for the base fixtures. In production set `ALLOW_DEV_SEED=true` for this command only. This command resets the base demo accounts. On an existing base demo database skip this step.
-4. Run `npm run db:demo` from the repository root. It adds 18 staff, six monthly payruns and related records in a single transaction. It skips the import if Employee 2 already exists.
-5. Run `npm run build` and `npm run start --workspace=apps/api`. Serve `frontend/dist` with SPA fallback to index.html. Route `/api` to the API on the same HTTPS origin and set `CLIENT_ORIGIN` to that origin. Set `NODE_ENV=production` and a unique `SESSION_SECRET` of at least 32 characters. Set `TRUST_PROXY=true` only if the API is reachable exclusively through one trusted reverse proxy that overwrites X-Forwarded-Proto.
+The service applies migrations and imports the two sample datasets on first start. A populated demo is skipped on restart. The production API serves `frontend/dist` and handles direct links to client routes.
+
+The blueprint sets `PORTFOLIO_READ_ONLY=true` to block changes except signing in and out. The build uses `VITE_PORTFOLIO_READ_ONLY=true` to display the notice. **Keep the database isolated.** Anyone can view the administrator dashboard. Never use real HR data or a live mail provider. Enabling `DEMO_MODE` alone does not restrict writes.
 
 Select **Demo login** and choose a role. Managers see June through November 2026 by default. Employees open their own profiles.
 
