@@ -29,15 +29,10 @@ export default function PayrunList() {
   const payruns = data?.items ?? [];
 
   return (
-    <div className="flex flex-col flex-1 bg-surface/30 min-h-screen">
+    <div className="workspace-page">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between px-8 py-5 bg-white border-b border-border gap-4">
-        <div>
-          <h1 className="text-2xl font-display font-semibold text-navy">Payruns</h1>
-          <p className="text-xs text-mutedText mt-0.5">
-            Manage payroll batches, generate employee payslips, and process salary disbursements.
-          </p>
-        </div>
+      <div className="workspace-heading">
+        <h1 className="workspace-title">Payruns</h1>
 
         <div className="flex items-center gap-3">
           <button
@@ -52,16 +47,17 @@ export default function PayrunList() {
       </div>
 
       {/* Toolbar / Filters */}
-      <div className="px-8 py-4 bg-white/60 border-b border-border flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3 flex-1 max-w-lg">
+      <div className="list-toolbar">
+        <div className="min-w-40 flex-1">
           <div className="relative w-full">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate" />
             <input
               type="text"
-              placeholder="Search payruns by name, number, or period..."
+              aria-label="Search payruns"
+              placeholder="Search payruns"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-1.5 bg-surface/60 border border-border rounded-md text-sm text-navy placeholder:text-mutedText focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent"
+              className="list-filter w-full pl-9"
             />
           </div>
         </div>
@@ -88,7 +84,7 @@ export default function PayrunList() {
       </div>
 
       {/* Main Content */}
-      <div className="p-8 flex-1">
+      <div>
         {isLoading ? (
           <div className="flex items-center justify-center p-16">
             <Loader2 className="w-8 h-8 animate-spin text-accent" />
@@ -117,7 +113,7 @@ export default function PayrunList() {
         ) : (
           <div className="bg-white rounded-xl border border-border overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate">
+              <table className="data-table w-full text-left text-sm text-slate">
                 <thead className="bg-surface/50 border-b border-border text-xs uppercase font-medium text-slate">
                   <tr>
                     <th className="px-6 py-3.5">Payrun Number</th>

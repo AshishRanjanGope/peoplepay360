@@ -5,5 +5,7 @@ import { authenticate } from '../../middleware/authenticate.js';
 export const authRouter = Router();
 
 authRouter.post('/login', authController.login);
+authRouter.get('/demo', authController.demoAccounts);
+authRouter.post('/demo', authController.demoLogin);
 authRouter.get('/me', authenticate, authController.me);
 authRouter.post('/logout', authController.logout);

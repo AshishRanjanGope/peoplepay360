@@ -48,14 +48,15 @@ export default function SalaryStructureDetailPage() {
   // Existing Structure Edit State
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [rulesOrder, setRulesOrder] = useState<SalaryRuleDto[]>([]);
-  const [hasReordered, setHasReordered] = useState(false);
+  const [ruleOrderDraft, setRuleOrderDraft] = useState<SalaryRuleDto[] | null>(null);
+  const [orderError, setOrderError] = useState<string | null>(null);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [feedbackSuccess, setFeedbackSuccess] = useState<string | null>(null);
 
   const { data: structure, isLoading, isError, error } = useSalaryStructure(
     isNew ? '' : (id as string)
   );
+  const rulesOrder = ruleOrderDraft ?? structure?.rules ?? [];
 
   const createMutation = useCreateSalaryStructure();
   const updateMutation = useUpdateSalaryStructure();
@@ -66,10 +67,13 @@ export default function SalaryStructureDetailPage() {
     if (structure) {
       setName(structure.name);
       setDescription(structure.description || '');
-      setRulesOrder(structure.rules || []);
-      setHasReordered(false);
     }
   }, [structure]);
+
+  useEffect(() => {
+    setRuleOrderDraft(null);
+    setOrderError(null);
+  }, [id]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,7 +125,7 @@ export default function SalaryStructureDetailPage() {
   };
 
   const handleMoveRule = (index: number, direction: 'up' | 'down') => {
-    if (!isManagerOrAdmin) return;
+    if (!isManagerOrAdmin || !structure || reorderMutation.isPending) return;
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= rulesOrder.length) return;
 
@@ -129,30 +133,26 @@ export default function SalaryStructureDetailPage() {
     const item = newRules[index];
     const targetItem = newRules[targetIndex];
 
-    // Swap sequence numbers to maintain ascending order
-    const tempSeq = item.sequence;
-    item.sequence = targetItem.sequence;
-    targetItem.sequence = tempSeq;
+    newRules[index] = { ...targetItem, sequence: item.sequence };
+    newRules[targetIndex] = { ...item, sequence: targetItem.sequence };
 
-    newRules[index] = targetItem;
-    newRules[targetIndex] = item;
-
-    // Ensure sorted by sequence
-    newRules.sort((a, b) => a.sequence - b.sequence);
-
-    setRulesOrder(newRules);
-    setHasReordered(true);
+    const matchesSavedOrder = newRules.length === structure.rules.length && newRules.every(
+      (rule, position) => rule.id === structure.rules[position].id && rule.sequence === structure.rules[position].sequence
+    );
+    setRuleOrderDraft(matchesSavedOrder ? null : newRules);
+    setOrderError(null);
+    setFeedbackSuccess(null);
   };
 
   const handleSaveOrder = async () => {
-    if (!id || !isManagerOrAdmin) return;
-    setFeedbackError(null);
+    if (!id || !isManagerOrAdmin || !ruleOrderDraft || reorderMutation.isPending) return;
+    setOrderError(null);
     setFeedbackSuccess(null);
     try {
       await reorderMutation.mutateAsync({
         structureId: id,
         input: {
-          rules: rulesOrder.map((r) => ({
+          rules: ruleOrderDraft.map((r) => ({
             id: r.id,
             name: r.name,
             code: r.code,
@@ -167,18 +167,15 @@ export default function SalaryStructureDetailPage() {
           })),
         },
       });
-      setHasReordered(false);
-      setFeedbackSuccess('Rule configuration and order saved successfully');
-    } catch (err: any) {
-      setFeedbackError(err.message || 'Failed to save rule ordering');
+      setRuleOrderDraft(null);
+    } catch (err) {
+      setOrderError(err instanceof Error ? err.message : 'Failed to save rule ordering');
     }
   };
 
   const handleResetOrder = () => {
-    if (structure?.rules) {
-      setRulesOrder([...structure.rules]);
-      setHasReordered(false);
-    }
+    setRuleOrderDraft(null);
+    setOrderError(null);
   };
 
   if (isNew) {
@@ -202,9 +199,6 @@ export default function SalaryStructureDetailPage() {
                 <h1 className="text-xl font-display font-bold text-navy">
                   Create Salary Structure
                 </h1>
-                <p className="text-slate text-xs mt-0.5">
-                  Define a new salary structure draft. You can add and order rules after creating it.
-                </p>
               </div>
             </div>
 
@@ -435,21 +429,25 @@ export default function SalaryStructureDetailPage() {
               )}
             </div>
 
-            {/* Reorder Unsaves Notice */}
-            {hasReordered && (
+            {ruleOrderDraft && (
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm animate-in fade-in duration-200">
                 <div className="flex items-center gap-3 text-amber-800 text-sm">
                   <AlertCircle className="w-5 h-5 text-amber-600 shrink-0" />
                   <div>
                     <p className="font-semibold">Unsaved rule reordering</p>
-                    <p className="text-xs text-amber-700">
-                      You have modified the sequence of rules. Click Save Configuration to atomically persist changes.
-                    </p>
+                    {orderError ? (
+                      <p role="alert" className="mt-1 text-xs text-rose-700">{orderError}</p>
+                    ) : (
+                      <p className="text-xs text-amber-700">
+                        Place each rule after the rules it uses.
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 self-end sm:self-auto">
                   <button
                     onClick={handleResetOrder}
+                    disabled={reorderMutation.isPending}
                     className="px-3 py-1.5 border border-amber-300 text-amber-800 hover:bg-amber-100 rounded-lg text-xs font-semibold transition-colors"
                   >
                     Discard
@@ -464,7 +462,7 @@ export default function SalaryStructureDetailPage() {
                     ) : (
                       <Save className="w-3.5 h-3.5" />
                     )}
-                    Save Configuration
+                    {reorderMutation.isPending ? 'Saving…' : 'Save Configuration'}
                   </button>
                 </div>
               </div>
@@ -478,6 +476,9 @@ export default function SalaryStructureDetailPage() {
                   <h2 className="text-base font-semibold text-navy">
                     Ordered Salary Rules ({rulesOrder.length})
                   </h2>
+                  {reorderMutation.isSuccess && reorderMutation.variables?.structureId === id && !ruleOrderDraft && (
+                    <span role="status" className="text-xs font-medium text-emerald-700">Order saved</span>
+                  )}
                 </div>
 
                 {isManagerOrAdmin && (
@@ -508,7 +509,7 @@ export default function SalaryStructureDetailPage() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
+                  <table className="data-table w-full text-left text-sm">
                     <thead>
                       <tr className="border-b border-border bg-surface/50 text-slate font-semibold text-xs tracking-wider uppercase">
                         <th className="py-3 px-4 w-16 text-center">Seq</th>
@@ -581,7 +582,7 @@ export default function SalaryStructureDetailPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleMoveRule(idx, 'up')}
-                                    disabled={idx === 0}
+                                    disabled={idx === 0 || reorderMutation.isPending}
                                     className="p-1 border border-border rounded text-slate hover:text-navy hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                                     title="Move Up"
                                   >
@@ -590,7 +591,7 @@ export default function SalaryStructureDetailPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleMoveRule(idx, 'down')}
-                                    disabled={idx === rulesOrder.length - 1}
+                                    disabled={idx === rulesOrder.length - 1 || reorderMutation.isPending}
                                     className="p-1 border border-border rounded text-slate hover:text-navy hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                                     title="Move Down"
                                   >

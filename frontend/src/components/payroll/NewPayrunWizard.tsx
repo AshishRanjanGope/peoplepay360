@@ -185,11 +185,11 @@ export default function NewPayrunWizard() {
             <ArrowLeft size={18} />
           </button>
           <div>
-            <h1 className="text-xl font-display font-semibold text-navy">New Payrun Wizard</h1>
+            <h1 className="text-xl font-display font-semibold text-navy">New Payrun</h1>
             <p className="text-xs text-mutedText">
               {step === 1
-                ? 'Step 1: Define structure and pay period'
-                : 'Step 2: Review eligible candidates and confirm batch creation'}
+                ? 'Structure and pay period'
+                : 'Review eligible employees'}
             </p>
           </div>
         </div>
@@ -397,7 +397,7 @@ export default function NewPayrunWizard() {
                     No eligible employees found for this structure and period.
                   </div>
                 ) : (
-                  <table className="w-full text-left text-xs text-slate">
+                  <table className="data-table w-full text-left text-xs text-slate">
                     <thead className="bg-surface/50 border-b border-border uppercase font-medium text-slate sticky top-0">
                       <tr>
                         <th className="px-6 py-3 w-10">
@@ -467,7 +467,7 @@ export default function NewPayrunWizard() {
                     All employees are eligible. No exclusions detected!
                   </div>
                 ) : (
-                  <table className="w-full text-left text-xs text-slate">
+                  <table className="data-table w-full text-left text-xs text-slate">
                     <thead className="bg-surface/50 border-b border-border uppercase font-medium text-slate sticky top-0">
                       <tr>
                         <th className="px-6 py-3">Employee</th>

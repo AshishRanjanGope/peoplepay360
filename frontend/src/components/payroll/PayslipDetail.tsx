@@ -326,7 +326,7 @@ export default function PayslipDetail() {
             </h3>
           </div>
 
-          <table className="w-full text-left text-xs text-slate">
+          <table className="data-table w-full text-left text-xs text-slate">
             <thead className="bg-surface/50 border-b border-border uppercase font-medium text-slate">
               <tr>
                 <th className="px-6 py-3.5">Code</th>

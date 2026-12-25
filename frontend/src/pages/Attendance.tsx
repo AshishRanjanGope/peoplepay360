@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Plus } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import AttendanceToolbar from '../components/attendance/AttendanceToolbar';
 import AttendanceListTable from '../components/attendance/AttendanceListTable';
@@ -24,6 +25,7 @@ export default function AttendancePage() {
 
   // Debounce search update to URL
   useEffect(() => {
+    if (searchQuery.trim() === searchParam) return;
     const handler = setTimeout(() => {
       setSearchParams((prev) => {
         const next = new URLSearchParams(prev);
@@ -38,7 +40,7 @@ export default function AttendancePage() {
     }, 300);
 
     return () => clearTimeout(handler);
-  }, [searchQuery, setSearchParams]);
+  }, [searchQuery, searchParam, setSearchParams]);
 
   // Keep local search input in sync if URL changes externally
   useEffect(() => {
@@ -98,25 +100,10 @@ export default function AttendancePage() {
     });
   };
 
-  // Build filter chips
-  const filterChips = useMemo(() => {
-    const chips: { id: string; label: string }[] = [];
-    if (employeeIdParam) {
-      chips.push({ id: 'employeeId', label: `Employee Filter Active` });
-    }
-    if (statusParam) {
-      chips.push({ id: 'status', label: `Status: ${statusParam}` });
-    }
-    if (flagParam) {
-      chips.push({ id: 'flag', label: `Flag: ${flagParam}` });
-    }
-    return chips;
-  }, [employeeIdParam, statusParam, flagParam]);
-
-  const handleRemoveFilterChip = (id: string) => {
+  const clearEmployeeFilter = () => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      next.delete(id);
+      next.delete('employeeId');
       next.set('page', '1');
       return next;
     });
@@ -124,40 +111,41 @@ export default function AttendancePage() {
 
   return (
     <AppLayout>
-      <div className="flex flex-col flex-1 bg-surface/30">
-        <div className="px-6 py-6 pb-4">
-          <h1 className="text-2xl font-bold text-navy">Attendance</h1>
-          <p className="text-slate text-xs">
-            Operational review of check-ins, worked durations, and schedule overtime
-          </p>
-        </div>
+      <div className="workspace-page">
+        <header className="workspace-heading">
+          <h1 className="workspace-title">Attendance</h1>
+          {canCreate && (
+            <button
+              onClick={() => navigate('/attendance/new')}
+              className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90"
+            >
+              <Plus size={16} aria-hidden="true" /> New Attendance
+            </button>
+          )}
+        </header>
 
         <AttendanceToolbar
-          onNew={() => navigate('/attendance/new')}
-          canCreate={canCreate}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           statusFilter={statusParam}
           setStatusFilter={handleStatusChange}
           flagFilter={flagParam}
           setFlagFilter={handleFlagChange}
-          filterChips={filterChips}
-          onRemoveFilterChip={handleRemoveFilterChip}
+          onClearEmployee={employeeIdParam ? clearEmployeeFilter : undefined}
         />
 
-        <div className="flex-1">
-          <AttendanceListTable
-            records={data?.items ?? []}
-            isLoading={isLoading}
-            isError={isError}
-            errorMessage={(error as Error)?.message}
-            onRetry={() => refetch()}
-            page={data?.page ?? pageParam}
-            pageSize={data?.pageSize ?? 20}
-            total={data?.total ?? 0}
-            onPageChange={handlePageChange}
-          />
-        </div>
+        <AttendanceListTable
+          records={data?.items ?? []}
+          showEmployee={canCreate}
+          isLoading={isLoading}
+          isError={isError}
+          errorMessage={error?.message}
+          onRetry={() => refetch()}
+          page={data?.page ?? pageParam}
+          pageSize={data?.pageSize ?? 20}
+          total={data?.total ?? 0}
+          onPageChange={handlePageChange}
+        />
       </div>
     </AppLayout>
   );

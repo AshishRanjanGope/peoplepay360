@@ -17,15 +17,10 @@ export default function EmployeeList({
   onSort,
 }: EmployeeListProps) {
   return (
-    <div className="p-8 animate-in fade-in duration-300">
-      <div className="mb-6">
-        <h1 className="text-2xl font-display font-semibold text-navy">Employees</h1>
-        <p className="text-sm text-mutedText mt-1">List view for sort, filter and bulk scanning</p>
-      </div>
-
+    <div>
       <div className="bg-white border border-border rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
+          <table className="data-table w-full text-sm text-left">
             <thead className="bg-surface/50 text-slate border-b border-border text-xs uppercase tracking-wider">
               <tr>
                 <th

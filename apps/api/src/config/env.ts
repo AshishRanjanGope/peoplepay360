@@ -7,6 +7,9 @@ dotenv.config({ path: path.resolve(process.cwd(), '../../.env') });
 dotenv.config();
 
 const envSchema = z.object({
+  TRUST_PROXY: z.enum(['true', 'false']).default('false'),
+  DEMO_MODE: z.enum(['true', 'false']).default('false'),
+  DEV_SEED_PASSWORD: z.string().min(1).optional(),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   API_PORT: z.coerce.number().default(4000),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),

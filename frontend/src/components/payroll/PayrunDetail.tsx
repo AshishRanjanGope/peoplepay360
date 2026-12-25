@@ -499,7 +499,7 @@ export default function PayrunDetail() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate">
+            <table className="data-table w-full text-left text-xs text-slate">
               <thead className="bg-surface/50 border-b border-border uppercase font-medium text-slate">
                 <tr>
                   <th className="px-6 py-3.5">Employee</th>

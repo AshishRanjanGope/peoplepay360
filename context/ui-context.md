@@ -58,6 +58,12 @@ Radius is moderate and consistent rather than steeply tiered — Stripe favors s
 
 ## Component Library
 
+### Operational pages
+
+- Reuse `workspace-page`, `workspace-heading`, `workspace-title`, `list-toolbar`, `list-filter`, and `data-table` from `frontend/src/index.css` for list layouts. Put the primary action beside the title and keep search and filters together.
+- Show the fields needed to scan the list or take action. Group related values in one cell, display each status or exception once, and keep secondary metadata and audit notes in the linked record or details popup.
+- Keep permissions, validation messages, filter state, and record actions available as layouts change. Use clear control names and keyboard-accessible links to details.
+
 No visible third-party UI kit branding — components read as a bespoke design system (buttons, pills, bento cards, accordions, marquees, carousels) built specifically for stripe.com, distinct from the Stripe Dashboard's own product UI (which appears embedded as illustrative screenshots within cards).
 
 ## Iconography & Imagery

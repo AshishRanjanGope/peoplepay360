@@ -246,9 +246,6 @@ export default function ContractDetailPage() {
                   {isNew ? 'New Contract' : contract?.contractNumber}
                 </span>
               </div>
-              <p className="text-xs text-mutedText">
-                {isNew ? 'Create a new employee employment contract' : 'Form view and terms of employment contract'}
-              </p>
             </div>
 
             {/* Status Pill on Detail */}

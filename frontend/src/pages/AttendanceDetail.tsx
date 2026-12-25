@@ -234,11 +234,6 @@ export default function AttendanceDetailPage() {
                 )}
               </h1>
             </div>
-            <p className="text-slate text-xs ml-7">
-              {isNew
-                ? 'Manual attendance entry by authorized HR'
-                : 'Attendance record details with schedule expectations and corrections'}
-            </p>
           </div>
 
           {/* Top Actions */}

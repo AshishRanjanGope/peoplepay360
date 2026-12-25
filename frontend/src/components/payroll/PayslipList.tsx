@@ -32,37 +32,34 @@ export default function PayslipList() {
   };
 
   return (
-    <div className="flex flex-col flex-1 bg-surface/30 min-h-screen">
+    <div className="workspace-page">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between px-8 py-5 bg-white border-b border-border gap-4">
+      <div className="workspace-heading">
         <div className="flex items-center gap-4">
           <button
             type="button"
+            aria-label="Back to payruns"
             onClick={() => navigate('/payroll/payruns')}
             className="p-2 hover:bg-surface rounded-full text-slate hover:text-navy transition-colors"
           >
             <ArrowLeft size={18} />
           </button>
-          <div>
-            <h1 className="text-2xl font-display font-semibold text-navy">Payslips</h1>
-            <p className="text-xs text-mutedText mt-0.5">
-              Individual salary calculation slips for all employees across payruns.
-            </p>
-          </div>
+          <h1 className="workspace-title">Payslips</h1>
         </div>
       </div>
 
       {/* Toolbar */}
-      <div className="px-8 py-4 bg-white/60 border-b border-border flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3 flex-1 max-w-md">
+      <div className="list-toolbar">
+        <div className="min-w-40 flex-1">
           <div className="relative w-full">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate" />
             <input
               type="text"
-              placeholder="Search by employee name, number, or structure..."
+              aria-label="Search payslips"
+              placeholder="Search payslips"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-1.5 bg-surface/60 border border-border rounded-md text-xs text-navy placeholder:text-mutedText focus:outline-none focus:ring-1 focus:ring-accent"
+              className="list-filter w-full pl-9"
             />
           </div>
         </div>
@@ -89,7 +86,7 @@ export default function PayslipList() {
       </div>
 
       {/* Main Table */}
-      <div className="p-8 flex-1">
+      <div>
         {pdfError && (
           <div className="mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs flex items-center gap-2">
             <AlertTriangle size={14} className="shrink-0" />
@@ -117,7 +114,7 @@ export default function PayslipList() {
         ) : (
           <div className="bg-white rounded-xl border border-border overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate">
+              <table className="data-table w-full text-left text-xs text-slate">
                 <thead className="bg-surface/50 border-b border-border uppercase font-medium text-slate">
                   <tr>
                     <th className="px-6 py-3.5">Employee</th>

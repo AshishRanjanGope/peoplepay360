@@ -13,7 +13,15 @@ export function mapFormulaErrorToAppError(err: unknown): AppError {
         return new AppError(409, 'SALARY_RULE_CODE_EXISTS', err.message, err.details);
       case 'RULE_SEQUENCE_DUPLICATE':
         return new AppError(409, 'SALARY_RULE_SEQUENCE_EXISTS', err.message, err.details);
-      case 'RULE_DEPENDENCY_FORWARD_REFERENCE':
+      case 'RULE_DEPENDENCY_FORWARD_REFERENCE': {
+        const { ruleCode, referencedCode } = err.details ?? {};
+        const message = typeof ruleCode === 'string' && typeof referencedCode === 'string'
+          ? ruleCode === referencedCode
+            ? `Rule ${ruleCode} cannot reference itself.`
+            : `Rule ${ruleCode} must come after ${referencedCode} because it uses ${referencedCode}.`
+          : err.message;
+        return new AppError(409, 'SALARY_RULE_DEPENDENCY_INVALID', message, err.details);
+      }
       case 'RULE_DEPENDENCY_INACTIVE_REFERENCE':
       case 'FORMULA_UNKNOWN_IDENTIFIER':
         return new AppError(

@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Plus,
   Search,
-  Layers,
   ChevronRight,
   RefreshCw,
   AlertCircle,
@@ -34,20 +33,10 @@ export default function SalaryStructuresPage() {
 
   return (
     <AppLayout>
-      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 flex flex-col">
+      <div className="workspace-page">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <div className="flex items-center gap-2">
-              <Layers className="w-6 h-6 text-navy" />
-              <h1 className="text-2xl font-display font-bold text-navy">
-                Salary Structures
-              </h1>
-            </div>
-            <p className="text-slate text-sm mt-1">
-              Configure ordered rule sets, allowances, and statutory deductions for payroll.
-            </p>
-          </div>
+        <div className="workspace-heading">
+          <h1 className="workspace-title">Salary Structures</h1>
 
           {isManagerOrAdmin && (
             <Link
@@ -61,32 +50,31 @@ export default function SalaryStructuresPage() {
         </div>
 
         {/* Filters */}
-        <div className="bg-white border border-border rounded-xl p-4 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
-          <div className="relative w-full md:w-80">
+        <div className="list-toolbar">
+          <div className="relative min-w-40 flex-1">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate" />
             <input
               type="text"
-              placeholder="Search structures..."
+              aria-label="Search salary structures"
+              placeholder="Search structures"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-9 pr-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
+              className="list-filter w-full pl-9"
             />
           </div>
 
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <label className="text-xs font-semibold text-slate uppercase tracking-wider">
-              Status:
-            </label>
+          <div className="flex items-center gap-2">
             <select
+              aria-label="Filter salary structures by status"
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value as RecordStatus | '');
                 setPage(1);
               }}
-              className="px-3 py-2 border border-border rounded-lg text-sm bg-white text-navy focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
+              className="list-filter"
             >
               <option value="">All Statuses</option>
               <option value="ACTIVE">Active</option>
@@ -145,7 +133,7 @@ export default function SalaryStructuresPage() {
         ) : (
           <div className="bg-white border border-border rounded-xl shadow-sm overflow-hidden flex-1 flex flex-col justify-between">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="data-table w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-border bg-surface/50 text-slate font-semibold text-xs tracking-wider uppercase">
                     <th className="py-3.5 px-6">Structure Name</th>

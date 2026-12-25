@@ -28,7 +28,6 @@ const ROLES = [
 export default function AdminUsers() {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [glowTrigger, setGlowTrigger] = useState(0);
   
   const selectedUser = DUMMY_USERS.find(u => u.id === selectedUserId) || null;
   const isEditing = !!selectedUser;
@@ -56,7 +55,6 @@ export default function AdminUsers() {
 
   const handleNewUser = () => {
     setSelectedUserId(null);
-    setGlowTrigger(prev => prev + 1);
   };
 
   const filteredUsers = DUMMY_USERS.filter(u => 
@@ -66,81 +64,61 @@ export default function AdminUsers() {
   );
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
-      {/* 2. Page Header Bar */}
-      <header className="px-8 py-6 bg-surface rounded-b-2xl border-b border-border mb-8 mx-4 animate-in fade-in slide-in-from-top-8 duration-500 ease-out">
-        <div className="flex items-center gap-4">
-          <h1 className="text-3xl font-display font-bold text-navy">User Management</h1>
-          <span className="px-3 py-1 text-xs font-semibold tracking-wide text-brandAccent border border-brandAccent rounded-full bg-white">
-            ADMIN ONLY
-          </span>
-        </div>
+    <div className="workspace-page mx-auto max-w-7xl">
+      <header className="workspace-heading">
+        <h1 className="workspace-title">User Management</h1>
+        <button onClick={handleNewUser} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90">
+          <Plus size={16} aria-hidden="true" /> New User
+        </button>
       </header>
 
-      <main className="px-8 flex-1 max-w-[1600px] w-full mx-auto">
+      <div className="space-y-4">
         {/* 3. Toolbar */}
-        <div className="flex items-center gap-4 mb-6 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150 fill-mode-both ease-out">
-          <button 
-            onClick={handleNewUser}
-            className="group flex items-center gap-2 px-4 py-2 bg-brandAccent hover:bg-[#4a44cc] text-white font-medium rounded-full transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0"
-          >
-            <Plus size={18} className="transition-transform duration-300 group-hover:rotate-90" />
-            <span>New User</span>
-          </button>
-          
+        <div className="list-toolbar">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-mutedText" size={18} />
             <input 
-              type="text" 
-              placeholder="Search users, employees or email..." 
+              type="search"
+              aria-label="Search users"
+              placeholder="Search users"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-white border border-border rounded-full focus:outline-none focus:ring-2 focus:ring-brandAccent/20 focus:border-brandAccent transition-all text-sm text-navy placeholder:text-mutedText"
+              className="list-filter w-full pl-10"
             />
           </div>
-
-          <button className="flex items-center gap-2 px-4 py-2 bg-white border border-border text-navy font-medium rounded-full hover:bg-surface transition-colors text-sm">
-            <span>Role Filter</span>
-            <ChevronDown size={16} className="text-mutedText" />
-          </button>
         </div>
 
         {/* 1. Main content - two-column split */}
-        <div className="flex gap-8 pb-12">
+        <div className="flex flex-col gap-4 lg:flex-row">
           {/* Left Column: User Table */}
-          <div className="flex-1 flex flex-col min-w-0 animate-in fade-in slide-in-from-left-8 duration-700 delay-300 fill-mode-both ease-out">
-            <div className="bg-white border border-border rounded-2xl overflow-hidden shadow-sm">
-              <table className="w-full text-left border-collapse">
+          <div className="min-w-0 flex-1">
+            <div className="overflow-x-auto rounded-xl border border-border bg-white">
+              <table className="data-table w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-border bg-surface text-xs uppercase tracking-wider text-mutedText font-semibold">
                     <th className="px-6 py-4 font-semibold">User</th>
                     <th className="px-6 py-4 font-semibold">Employee</th>
-                    <th className="px-6 py-4 font-semibold">Work Email</th>
                     <th className="px-6 py-4 font-semibold">Role</th>
                     <th className="px-6 py-4 font-semibold">Status</th>
                   </tr>
                 </thead>
                 <tbody className="text-sm text-navy divide-y divide-border">
-                  {filteredUsers.map((user, idx) => {
+                  {filteredUsers.map((user) => {
                     const isSelected = selectedUserId === user.id;
                     return (
                       <tr 
                         key={user.id}
-                        style={{ animationDelay: `${idx * 50 + 400}ms` }}
-                        onClick={() => {
-                          setSelectedUserId(user.id);
-                          setGlowTrigger(prev => prev + 1);
-                        }}
-                        className={`cursor-pointer transition-all duration-200 animate-in fade-in slide-in-from-bottom-2 fill-mode-both ${isSelected ? 'bg-accentSoft shadow-sm z-10 relative scale-[1.01]' : 'hover:bg-surface hover:scale-[1.01]'}`}
+                        onClick={() => setSelectedUserId(user.id)}
+                        className={isSelected ? 'bg-accentSoft' : 'hover:bg-surface'}
                       >
                         <td className="px-6 py-4 relative">
                           {isSelected && (
                             <div className="absolute left-0 top-0 bottom-0 w-1 bg-brandAccent" />
                           )}
-                          <span className="font-medium">{user.userName}</span>
+                          <button type="button" className="font-medium hover:underline" onClick={() => setSelectedUserId(user.id)}>{user.userName}</button>
+                          <div className="text-xs text-slate">{user.email}</div>
                         </td>
                         <td className="px-6 py-4">{user.employeeName}</td>
-                        <td className="px-6 py-4 text-slate">{user.email}</td>
                         <td className="px-6 py-4">{user.roles.join(', ')}</td>
                         <td className="px-6 py-4">
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
@@ -158,33 +136,16 @@ export default function AdminUsers() {
               </table>
             </div>
 
-            <p className="mt-4 text-sm text-mutedText px-2">
-              Select a user to edit access, or create a new user.
-            </p>
-
-            <div className="mt-auto pt-8 px-2">
-              <p className="text-xs text-mutedText">
-                User accounts are separate from Employee records, but should be linked to an employee for access and ownership.
-              </p>
-            </div>
           </div>
 
           {/* Right Column: Create / Edit User Form */}
-          <div className="w-[400px] shrink-0 animate-in fade-in slide-in-from-right-8 duration-700 delay-500 fill-mode-both ease-out">
-            <div 
-              key={glowTrigger}
-              className="bg-white border border-border rounded-2xl p-6 shadow-sm sticky top-8 animate-card-glow"
-            >
-              <div className="mb-6">
-                <span className="text-xs font-semibold text-brandAccent uppercase tracking-wider mb-1 block">
-                  {isEditing ? `Editing: ${selectedUser.userName}` : 'Open on New User'}
-                </span>
-                <h2 className="text-xl font-display font-bold text-navy">
-                  Create / Edit User
-                </h2>
-              </div>
+          <div className="shrink-0 lg:w-80">
+            <div className="rounded-xl border border-border bg-white p-4">
+              <h2 className="mb-4 text-lg font-semibold text-navy">
+                {selectedUser ? `Edit ${selectedUser.userName}` : 'New User'}
+              </h2>
 
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {/* Employee Field */}
                 <div>
                   <label className="block text-sm font-medium text-navy mb-2">
@@ -282,7 +243,7 @@ export default function AdminUsers() {
             </div>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

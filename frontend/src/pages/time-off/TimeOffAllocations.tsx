@@ -215,18 +215,11 @@ export default function TimeOffAllocations() {
 
   return (
     <AppLayout>
-      <div className="flex-1 flex flex-col bg-surface/30 p-6 md:p-8 animate-in fade-in duration-500">
-        <div className="max-w-6xl mx-auto w-full space-y-6">
+      <div className="flex-1 bg-surface/30">
+        <div className="workspace-page">
           {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-display font-bold text-navy tracking-tight">
-                Leave Allocations
-              </h1>
-              <p className="text-slate mt-1 text-base">
-                Manage balances, entitlement periods, and allocation approvals.
-              </p>
-            </div>
+          <div className="workspace-heading">
+            <h1 className="workspace-title">Leave Allocations</h1>
 
             {isHrOrAdmin && (
               <button
@@ -240,15 +233,16 @@ export default function TimeOffAllocations() {
           </div>
 
           {/* Filters Bar */}
-          <div className="bg-white p-4 rounded-2xl border border-border shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-            <div className="relative flex-1">
+          <div className="list-toolbar">
+            <div className="relative min-w-40 flex-1">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate/60 w-4 h-4" />
               <input
                 type="text"
-                placeholder="Search by employee or description..."
+                aria-label="Search leave allocations"
+                placeholder="Search allocations"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-surface/50 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
+                className="list-filter w-full pl-10"
               />
             </div>
 
@@ -329,7 +323,7 @@ export default function TimeOffAllocations() {
           ) : (
             <div className="bg-white rounded-2xl border border-border shadow-xs overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table className="data-table w-full text-left text-sm">
                   <thead className="bg-surface/50 border-b border-border text-xs text-slate uppercase font-semibold tracking-wider">
                     <tr>
                       <th className="px-6 py-3.5">Employee</th>

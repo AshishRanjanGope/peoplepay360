@@ -190,3 +190,20 @@ Update this file after every meaningful implementation change.
 - Enabled real Attendance smart button on `EmployeeDetail.tsx` displaying database attendance count and deep-linking to filtered attendance list.
 - Configured `/attendance/new` route in `App.tsx` gated to HR/Admin roles before `/:id`.
 
+## Branch Updates - Time Off Request Details
+
+- [2026-12-23] [main] [Codex] Applied a 4px backdrop blur to the Time Off Request Details popup. Verified the frontend build and compiled backdrop filter.
+- [2026-12-23] [main] [Codex] Simplified the Time Off Requests list, consolidated filters, and moved secondary request information into the details popup. Verified the frontend build, existing tests, and date and duration formatting.
+
+## Branch Updates - Salary Rule Saving
+
+- [2026-12-24] [main] [Codex] Kept salary rule order drafts separate from saved data, showed dependency errors beside Save Configuration, and validated new rule inputs before submitting. Added frontend regression coverage for reordering and percentage-rule creation.
+
+## Branch Updates - Compact Operational Pages
+
+- [2026-12-24] [main] [Codex] Compact Attendance punches and exceptions, apply shared spacing to operational lists and tables, and remove redundant copy from the dashboards, forms, and sign-in screen. Documented the layout conventions in the UI context.
+- [2026-12-24] [main] [Codex] Restored the original sign-in screen. Confirmed the source matches the previous version and the local login route responds.
+- [2026-12-24] [main] [Codex] Restored the shared navigation on the Admin Users route.
+
+
+- [2026-12-26] [Codex] Added optional demo login, Neha Joshi as Employee 2, a separate June-November 2026 demo seed, and reduced-motion-aware dashboard animations.

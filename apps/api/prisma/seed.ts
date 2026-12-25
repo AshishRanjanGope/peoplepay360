@@ -1412,7 +1412,7 @@ async function main() {
   console.log(
     'Created/updated: 2 schedules, 4 departments, 6 employees, 5 users, 1 salary structure with 7 rules, 3 contracts, 7 attendance records, 5 time off types, 7 allocations, 7 requests.'
   );
-  console.log(`Development login password: ${DEV_PASSWORD}`);
+
 }
 
 main()

@@ -283,9 +283,6 @@ export default function EmployeeDetailPage() {
                   {isNew ? 'New Employee' : employee?.fullName}
                 </span>
               </div>
-              <p className="text-xs text-mutedText">
-                Main employee form with related HR actions
-              </p>
             </div>
 
             {/* Smart Buttons (Disabled with explicit "Available after <module>" state) */}

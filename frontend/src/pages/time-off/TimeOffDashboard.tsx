@@ -1,16 +1,10 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
-  Calendar,
-  Clock,
-  CheckCircle,
   AlertCircle,
   Plus,
   ArrowRight,
-  ShieldCheck,
-  CalendarCheck,
   FileSpreadsheet,
-  Layers,
   Loader2,
 } from 'lucide-react';
 import AppLayout from '../../components/layout/AppLayout';
@@ -39,36 +33,27 @@ export default function TimeOffDashboard() {
 
   return (
     <AppLayout>
-      <div className="flex-1 flex flex-col bg-surface/30 p-6 md:p-8 animate-in fade-in duration-500">
-        <div className="max-w-6xl mx-auto w-full space-y-8">
+      <div className="flex-1 bg-surface/30">
+        <div className="workspace-page">
           {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-display font-bold text-navy tracking-tight">
-                Time Off Dashboard
-              </h1>
-              <p className="text-slate mt-1 text-base">
-                Overview of leaves, remaining balances, and allocation lifecycle.
-              </p>
-            </div>
+          <div className="workspace-heading">
+            <h1 className="workspace-title">Time Off Dashboard</h1>
 
             <div className="flex flex-wrap items-center gap-3">
               {isHrOrAdmin && (
-                <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-border shadow-xs">
-                  <span className="text-xs font-medium text-slate">Filter Employee:</span>
                   <select
+                    aria-label="Filter time off by employee"
                     value={selectedEmployeeId}
                     onChange={(e) => setSelectedEmployeeId(e.target.value)}
-                    className="text-xs font-semibold text-navy bg-transparent outline-none cursor-pointer"
+                    className="list-filter max-w-full"
                   >
-                    <option value="">All Organization</option>
+                    <option value="">All employees</option>
                     {employeesData?.items?.map((emp) => (
                       <option key={emp.id} value={emp.id}>
                         {emp.firstName} {emp.lastName} ({emp.employeeNumber})
                       </option>
                     ))}
                   </select>
-                </div>
               )}
 
               <button
@@ -98,97 +83,24 @@ export default function TimeOffDashboard() {
           ) : summary ? (
             <>
               {/* Stat Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div
-                  onClick={() => navigate('/time-off/requests?status=PENDING')}
-                  className="bg-white p-5 rounded-2xl border border-border shadow-xs hover:border-amber-400 hover:shadow-md transition-all cursor-pointer flex items-start gap-4 group"
-                >
-                  <div className="w-12 h-12 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <AlertCircle size={24} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-2xl font-bold text-navy font-mono">
-                      {summary.pendingRequestCount}
-                    </div>
-                    <div className="text-xs font-semibold text-slate mt-0.5">
-                      Pending Requests
-                    </div>
-                    <div className="text-[11px] text-amber-600 mt-2 font-medium flex items-center gap-1">
-                      Awaiting approval <ArrowRight size={12} />
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  onClick={() => navigate('/time-off/requests?status=APPROVED')}
-                  className="bg-white p-5 rounded-2xl border border-border shadow-xs hover:border-emerald-400 hover:shadow-md transition-all cursor-pointer flex items-start gap-4 group"
-                >
-                  <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <CheckCircle size={24} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-2xl font-bold text-navy font-mono">
-                      {summary.approvedRequestCountInCurrentYear}
-                    </div>
-                    <div className="text-xs font-semibold text-slate mt-0.5">
-                      Approved This Year
-                    </div>
-                    <div className="text-[11px] text-emerald-600 mt-2 font-medium flex items-center gap-1">
-                      Recorded leaves <ArrowRight size={12} />
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  onClick={() => navigate('/time-off/allocations?status=PENDING')}
-                  className="bg-white p-5 rounded-2xl border border-border shadow-xs hover:border-blue-400 hover:shadow-md transition-all cursor-pointer flex items-start gap-4 group"
-                >
-                  <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <Clock size={24} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-2xl font-bold text-navy font-mono">
-                      {summary.pendingAllocationCount}
-                    </div>
-                    <div className="text-xs font-semibold text-slate mt-0.5">
-                      Pending Allocations
-                    </div>
-                    <div className="text-[11px] text-blue-600 mt-2 font-medium flex items-center gap-1">
-                      Awaiting HR review <ArrowRight size={12} />
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  onClick={() => navigate('/time-off/allocations?status=APPROVED')}
-                  className="bg-white p-5 rounded-2xl border border-border shadow-xs hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer flex items-start gap-4 group"
-                >
-                  <div className="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <CalendarCheck size={24} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-2xl font-bold text-navy font-mono">
-                      {summary.usableAllocationCount}
-                    </div>
-                    <div className="text-xs font-semibold text-slate mt-0.5">
-                      Active Usable Allocations
-                    </div>
-                    <div className="text-[11px] text-indigo-600 mt-2 font-medium flex items-center gap-1">
-                      Currently available <ArrowRight size={12} />
-                    </div>
-                  </div>
-                </div>
+              <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+                {[
+                  { label: 'Pending requests', value: summary.pendingRequestCount, to: '/time-off/requests?status=PENDING' },
+                  { label: 'Approved this year', value: summary.approvedRequestCountInCurrentYear, to: '/time-off/requests?status=APPROVED' },
+                  { label: 'Pending allocations', value: summary.pendingAllocationCount, to: '/time-off/allocations?status=PENDING' },
+                  { label: 'Usable allocations', value: summary.usableAllocationCount, to: '/time-off/allocations?status=APPROVED' },
+                ].map(({ label, value, to }) => (
+                  <Link key={to} to={to} className="rounded-xl border border-border bg-white p-3 hover:border-accent">
+                    <span className="block text-xs font-medium text-slate">{label}</span>
+                    <span className="text-xl font-semibold tabular-nums text-navy">{value}</span>
+                  </Link>
+                ))}
               </div>
 
               {/* Balances by Type Section */}
-              <div className="bg-white rounded-2xl border border-border shadow-xs p-6">
-                <div className="flex items-center justify-between pb-4 border-b border-border">
-                  <div>
-                    <h2 className="text-lg font-bold text-navy">Time Off Balances by Type</h2>
-                    <p className="text-xs text-slate mt-0.5">
-                      Total allocations and consumption tracked for active time off types.
-                    </p>
-                  </div>
+              <div className="rounded-xl border border-border bg-white p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                  <h2 className="text-base font-semibold text-navy">Balances by leave type</h2>
                   <button
                     onClick={() => navigate('/time-off/allocations')}
                     className="text-xs font-semibold text-accent hover:text-accent/80 transition-colors flex items-center gap-1"
@@ -263,56 +175,10 @@ export default function TimeOffDashboard() {
                 )}
               </div>
 
-              {/* Quick Hub Navigation Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div
-                  onClick={() => navigate('/time-off/requests')}
-                  className="bg-white p-6 rounded-2xl border border-border shadow-xs hover:shadow-md hover:border-accent/40 transition-all cursor-pointer group"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                    <Calendar size={20} />
-                  </div>
-                  <h3 className="text-base font-bold text-navy">Time Off Requests</h3>
-                  <p className="text-xs text-slate mt-1">
-                    Submit, track, and review leave requests with working schedule validation.
-                  </p>
-                  <div className="mt-4 flex items-center text-xs font-semibold text-accent gap-1">
-                    Open Requests <ArrowRight size={13} />
-                  </div>
-                </div>
-
-                <div
-                  onClick={() => navigate('/time-off/allocations')}
-                  className="bg-white p-6 rounded-2xl border border-border shadow-xs hover:shadow-md hover:border-accent/40 transition-all cursor-pointer group"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                    <Layers size={20} />
-                  </div>
-                  <h3 className="text-base font-bold text-navy">Leave Allocations</h3>
-                  <p className="text-xs text-slate mt-1">
-                    Manage annual balances, compensatory time credits, and expiration dates.
-                  </p>
-                  <div className="mt-4 flex items-center text-xs font-semibold text-purple-600 gap-1">
-                    Open Allocations <ArrowRight size={13} />
-                  </div>
-                </div>
-
-                <div
-                  onClick={() => navigate('/time-off/types')}
-                  className="bg-white p-6 rounded-2xl border border-border shadow-xs hover:shadow-md hover:border-accent/40 transition-all cursor-pointer group"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                    <ShieldCheck size={20} />
-                  </div>
-                  <h3 className="text-base font-bold text-navy">Time Off Types</h3>
-                  <p className="text-xs text-slate mt-1">
-                    Configure day/hour units, approval policies, and payroll treatment.
-                  </p>
-                  <div className="mt-4 flex items-center text-xs font-semibold text-emerald-600 gap-1">
-                    Configure Types <ArrowRight size={13} />
-                  </div>
-                </div>
-              </div>
+              <nav aria-label="Time off pages" className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-accent">
+                <Link to="/time-off/requests" className="hover:underline">All requests</Link>
+                <Link to="/time-off/types" className="hover:underline">Leave types</Link>
+              </nav>
             </>
           ) : null}
         </div>

@@ -69,9 +69,14 @@ export default function EmployeesPage() {
 
   return (
     <AppLayout>
-      <div className="flex flex-col h-full bg-surface/30">
+      <div className="workspace-page">
+        <header className="workspace-heading">
+          <h1 className="workspace-title">Employees</h1>
+          <button onClick={handleNew} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90">
+            New Employee
+          </button>
+        </header>
         <EmployeesToolbar
-          onNew={handleNew}
           searchQuery={search}
           setSearchQuery={(query) => updateParams({ search: query, page: '1' })}
           view={view}
@@ -84,7 +89,7 @@ export default function EmployeesPage() {
           setTypeFilter={(type) => updateParams({ type, page: '1' })}
         />
 
-        <div className="flex-1 overflow-y-auto">
+        <div>
           {isLoading && (
             <div className="flex flex-col items-center justify-center p-16 gap-3">
               <div className="w-8 h-8 border-3 border-accent border-t-transparent rounded-full animate-spin"></div>

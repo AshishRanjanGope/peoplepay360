@@ -30,13 +30,11 @@ import {
   TrendingUp,
   FileText,
   Building2,
-  Filter,
   RotateCcw,
   ArrowRight,
   ShieldAlert,
   CheckCircle2,
   Calendar,
-  Sparkles,
 } from 'lucide-react';
 
 /* ─── Design Tokens ─────────────────────────────────────────── */
@@ -92,7 +90,9 @@ function getDefaultPeriod(): { periodStart: string; periodEnd: string } {
 
 /* ─── Main Dashboard Component ─────────────────────────────── */
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, demoAccounts } = useAuth();
+  const isDemo = demoAccounts.length > 0;
+  const animateCharts = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [searchParams, setSearchParams] = useSearchParams();
 
   const isPayrollRole =
@@ -101,7 +101,9 @@ export default function Dashboard() {
     user?.role === 'HR_PAYROLL_MANAGER';
 
   // 1. Parse active filters from URL query parameters
-  const defaults = useMemo(() => getDefaultPeriod(), []);
+  const defaults = useMemo(() => isDemo
+    ? { periodStart: '2026-06-01', periodEnd: '2026-11-30' }
+    : getDefaultPeriod(), [isDemo]);
 
   const periodStart = searchParams.get('periodStart') || defaults.periodStart;
   const periodEnd = searchParams.get('periodEnd') || defaults.periodEnd;
@@ -240,47 +242,25 @@ export default function Dashboard() {
 
   return (
     <AppLayout>
-      <div className="bg-[#F6F9FC] min-h-[calc(100vh-3.5rem)] pb-16">
+      <div className="dashboard-motion bg-surface pb-8">
         {/* ─── Header & Title ────────────────────────────────────── */}
-        <div className="bg-white border-b border-[#E3E8EE] px-6 py-5 shadow-2xs">
-          <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl font-display font-bold text-[#0A2540] tracking-tight">
-                  {isPayrollRole ? 'Payroll & HR Executive Dashboard' : 'Workforce & HR Dashboard'}
-                </h1>
-                <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full font-semibold bg-[#EDECFF] text-[#635BFF] border border-[#635BFF]/20">
-                  <Sparkles className="w-3 h-3" />
-                  Live Analytics
-                </span>
-              </div>
-              <p className="text-sm text-[#425466] mt-1 font-normal">
-                Real-time metrics across headcount, attendance, time-off
-                {isPayrollRole && ', salary expenditure, and payrun operations'}.
-              </p>
-            </div>
-
-            {/* Role Badge */}
-            <div className="flex items-center gap-2 text-xs text-[#5A6A80]">
-              <span className="font-medium">Logged in as:</span>
-              <span className="font-semibold text-[#0A2540] bg-[#F6F9FC] px-3 py-1 rounded-md border border-[#E3E8EE] shadow-2xs">
-                {user?.role?.replace(/_/g, ' ')}
-              </span>
-            </div>
-          </div>
+        <div className="mx-auto max-w-7xl px-3 pt-5 sm:px-6 md:pt-8">
+          <h1 className="workspace-title">{isPayrollRole ? 'Payroll & HR Dashboard' : 'HR Dashboard'}</h1>
         </div>
 
-        <div className="max-w-7xl mx-auto px-6 pt-6">
+        <div className="mx-auto max-w-7xl px-3 pt-4 sm:px-6">
           {/* ─── Filter Bar ────────────────────────────────────────── */}
-          <div className="bg-white border border-[#E3E8EE] rounded-xl p-4 shadow-sm mb-6">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="list-toolbar mb-4">
+            <div className="flex w-full flex-wrap items-center justify-between gap-2">
               {/* Presets & Custom Range */}
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#425466] mr-1">
-                  <Filter className="w-3.5 h-3.5 text-[#635BFF]" />
-                  <span>Period:</span>
-                </div>
-
+                {isDemo && (
+                  <button type="button" onClick={handleResetFilters}
+                    aria-pressed={periodStart === defaults.periodStart && periodEnd === defaults.periodEnd}
+                    className="rounded-lg border border-accent/20 px-3 py-1.5 text-xs font-medium text-accent aria-pressed:bg-accent aria-pressed:text-white">
+                    Demo data &middot; Jun-Nov 2026
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => handlePreset('thisMonth')}
@@ -637,7 +617,7 @@ export default function Dashboard() {
                   {payrollData?.monthlyNetSalaryTrend && payrollData.monthlyNetSalaryTrend.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart
-                        data={payrollData.monthlyNetSalaryTrend}
+                        data={payrollData.monthlyNetSalaryTrend.map(row => ({ ...row, totalPaidNet: Number(row.totalPaidNet) }))}
                         margin={{ top: 10, right: 20, left: 10, bottom: 0 }}
                       >
                         <defs>
@@ -674,7 +654,7 @@ export default function Dashboard() {
                           labelStyle={{ color: '#0A2540', fontWeight: 'bold', marginBottom: '4px' }}
                           itemStyle={{ color: '#425466', fontWeight: 500 }}
                         />
-                        <Area
+                        <Area isAnimationActive={animateCharts} animationDuration={850}
                           type="monotone"
                           dataKey="totalPaidNet"
                           stroke={T.accent}
@@ -707,7 +687,7 @@ export default function Dashboard() {
                   {payrollData?.salaryCostByDepartment && payrollData.salaryCostByDepartment.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
-                        data={payrollData.salaryCostByDepartment}
+                        data={payrollData.salaryCostByDepartment.map(row => ({ ...row, totalPaidNet: Number(row.totalPaidNet) }))}
                         margin={{ top: 10, right: 20, left: 10, bottom: 0 }}
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke="#E3E8EE" vertical={false} />
@@ -738,7 +718,7 @@ export default function Dashboard() {
                           labelStyle={{ color: '#0A2540', fontWeight: 'bold', marginBottom: '4px' }}
                           itemStyle={{ color: '#425466', fontWeight: 500 }}
                         />
-                        <Bar dataKey="totalPaidNet" fill={T.accent} radius={[4, 4, 0, 0]} name="Paid Salary" />
+                        <Bar isAnimationActive={animateCharts} animationDuration={850} dataKey="totalPaidNet" fill={T.accent} radius={[4, 4, 0, 0]} name="Paid Salary" />
                       </BarChart>
                     </ResponsiveContainer>
                   ) : (
@@ -792,7 +772,7 @@ export default function Dashboard() {
                         labelStyle={{ color: '#0A2540', fontWeight: 'bold', marginBottom: '4px' }}
                         itemStyle={{ color: '#425466', fontWeight: 500 }}
                       />
-                      <Bar dataKey="headcount" fill={T.navy} radius={[4, 4, 0, 0]} name="Headcount" />
+                      <Bar isAnimationActive={animateCharts} animationDuration={850} dataKey="headcount" fill={T.navy} radius={[4, 4, 0, 0]} name="Headcount" />
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
@@ -841,7 +821,7 @@ export default function Dashboard() {
                         labelStyle={{ color: '#0A2540', fontWeight: 'bold', marginBottom: '4px' }}
                         itemStyle={{ color: '#425466', fontWeight: 500 }}
                       />
-                      <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                      <Bar isAnimationActive={animateCharts} animationDuration={850} dataKey="count" radius={[4, 4, 0, 0]}>
                         {[T.success, T.warning, T.error, T.accent].map((color, index) => (
                           <Cell key={`cell-${index}`} fill={color} />
                         ))}

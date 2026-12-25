@@ -146,12 +146,9 @@ export default function DepartmentsPage() {
               <span>New Department</span>
             </button>
             <div>
-              <h1 className="text-3xl font-display font-bold text-navy tracking-tight">
+              <h1 className="workspace-title">
                 Departments
               </h1>
-              <p className="text-xs text-mutedText mt-0.5">
-                Manage organizational departments and their status
-              </p>
             </div>
           </div>
 
@@ -189,9 +186,9 @@ export default function DepartmentsPage() {
         )}
 
         {/* Main Content Area */}
-        <div className="p-8 flex-1 flex flex-col max-w-[1200px] w-full mx-auto">
+        <div className="workspace-page">
           {/* Filters & Search Toolbar */}
-          <div className="flex flex-wrap items-center gap-3 mb-6">
+          <div className="list-toolbar">
             {/* Search Input */}
             <div className="relative w-80">
               <Search
@@ -309,7 +306,7 @@ export default function DepartmentsPage() {
             ) : (
               /* Data Table */
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="data-table w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-border bg-surface/70 text-xs uppercase tracking-wider text-mutedText font-semibold">
                       <th className="px-6 py-4 font-semibold">

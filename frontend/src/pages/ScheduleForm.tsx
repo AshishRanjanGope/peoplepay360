@@ -269,9 +269,6 @@ export default function ScheduleForm() {
                   {watchedStatus === 'ACTIVE' ? 'Active' : 'Inactive'}
                 </span>
               </div>
-              <p className="text-xs text-mutedText mt-0.5">
-                {isEdit ? 'Update working hours and shift days' : 'Define weekly working pattern and intervals'}
-              </p>
             </div>
           </div>
 
@@ -448,7 +445,7 @@ export default function ScheduleForm() {
               )}
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[750px]">
+                <table className="data-table w-full text-left border-collapse min-w-[750px]">
                   <thead>
                     <tr className="border-b border-border bg-surface/80 text-xs uppercase tracking-wider text-mutedText font-semibold">
                       <th className="px-6 py-3.5 w-48">Day of Week</th>

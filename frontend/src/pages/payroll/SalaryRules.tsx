@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Plus,
   Search,
-  Sliders,
   ChevronRight,
   RefreshCw,
   AlertCircle,
@@ -55,20 +54,10 @@ export default function SalaryRulesPage() {
 
   return (
     <AppLayout>
-      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 flex flex-col">
+      <div className="workspace-page max-w-7xl">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <div className="flex items-center gap-2">
-              <Sliders className="w-6 h-6 text-navy" />
-              <h1 className="text-2xl font-display font-bold text-navy">
-                Salary Rules
-              </h1>
-            </div>
-            <p className="text-slate text-sm mt-1">
-              Global directory of computational, allowance, and deduction salary rules.
-            </p>
-          </div>
+        <div className="workspace-heading">
+          <h1 className="workspace-title">Salary Rules</h1>
 
           {isManagerOrAdmin && (
             <Link
@@ -86,7 +75,7 @@ export default function SalaryRulesPage() {
         </div>
 
         {/* Filters */}
-        <div className="bg-white border border-border rounded-xl p-4 shadow-sm mb-6 flex flex-col lg:flex-row gap-3 items-center justify-between">
+        <div className="list-toolbar justify-between">
           <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
             {/* Structure Filter */}
             <select
@@ -220,7 +209,7 @@ export default function SalaryRulesPage() {
         ) : (
           <div className="bg-white border border-border rounded-xl shadow-sm overflow-hidden flex-1 flex flex-col justify-between">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="data-table w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-border bg-surface/50 text-slate font-semibold text-xs tracking-wider uppercase">
                     <th className="py-3.5 px-6">Structure</th>

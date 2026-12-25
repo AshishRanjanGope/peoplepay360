@@ -94,12 +94,9 @@ export default function SchedulesPage() {
               <span>New Schedule</span>
             </Link>
             <div>
-              <h1 className="text-3xl font-display font-bold text-navy tracking-tight">
+              <h1 className="workspace-title">
                 Working Schedules
               </h1>
-              <p className="text-xs text-mutedText mt-0.5">
-                Manage organization-wide weekly shift patterns, durations, and status
-              </p>
             </div>
           </div>
 
@@ -132,9 +129,9 @@ export default function SchedulesPage() {
         )}
 
         {/* Main Content Area */}
-        <div className="p-8 flex-1 flex flex-col max-w-[1600px] w-full mx-auto">
+        <div className="workspace-page">
           {/* Filters & Search Toolbar */}
-          <div className="flex flex-wrap items-center gap-3 mb-6">
+          <div className="list-toolbar">
             {/* Search Input */}
             <div className="relative w-80">
               <Search
@@ -269,7 +266,7 @@ export default function SchedulesPage() {
             ) : (
               /* Data Table */
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[800px]">
+                <table className="data-table w-full text-left border-collapse min-w-[800px]">
                   <thead>
                     <tr className="border-b border-border bg-surface/70 text-xs uppercase tracking-wider text-mutedText font-semibold">
                       <th className="px-6 py-4 font-semibold">Schedule Name</th>

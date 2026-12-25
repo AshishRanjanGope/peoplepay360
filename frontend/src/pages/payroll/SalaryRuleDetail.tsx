@@ -25,6 +25,7 @@ import {
 import {
   SalaryFormulaBuiltinValues,
   SalaryRuleCategoryValues,
+  SalaryRuleInputSchema,
   type SalaryRuleCategory,
   type SalaryRuleMethod,
   type RecordStatus,
@@ -33,6 +34,20 @@ import {
   CATEGORY_LABELS,
   METHOD_LABELS,
 } from '../../features/salary-config/salary-config.format';
+
+const MAX_RULE_SEQUENCE = 1_000_000;
+
+function suggestSequence(rules: readonly { sequence: number }[]): number {
+  const used = new Set<number>();
+  let highest = 0;
+  for (const rule of rules) {
+    used.add(rule.sequence);
+    highest = Math.max(highest, rule.sequence);
+  }
+  let sequence = Math.min(MAX_RULE_SEQUENCE, highest + 10);
+  while (sequence > 1 && used.has(sequence)) sequence--;
+  return sequence;
+}
 
 export default function SalaryRuleDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -50,18 +65,19 @@ export default function SalaryRuleDetailPage() {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [category, setCategory] = useState<SalaryRuleCategory>('BASIC');
-  const [sequence, setSequence] = useState(10);
+  const [sequenceInput, setSequenceInput] = useState<string | null>(null);
   const [method, setMethod] = useState<SalaryRuleMethod>('FIXED');
   const [status, setStatus] = useState<RecordStatus>('ACTIVE');
 
   // Method specific fields
   const [fixedAmount, setFixedAmount] = useState('');
   const [percentageRate, setPercentageRate] = useState('');
-  const [percentageBase, setPercentageBase] = useState('BASIC');
+  const [percentageBase, setPercentageBase] = useState('');
   const [formula, setFormula] = useState('');
 
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [feedbackSuccess, setFeedbackSuccess] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const formulaInputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -71,12 +87,16 @@ export default function SalaryRuleDetailPage() {
 
   // Load structure detail to know earlier rules for identifier recommendations
   const activeStructureId = isNew ? selectedStructureId : existingRule?.salaryStructureId;
-  const { data: currentStructure } = useSalaryStructure(activeStructureId || '');
+  const { data: currentStructure, isLoading: isLoadingStructure } = useSalaryStructure(activeStructureId || '');
+  const structureOptions = structuresData?.items ?? [];
+  const sequence = sequenceInput ?? String(suggestSequence(currentStructure?.rules ?? []));
 
   // Mutations
   const createMutation = useCreateSalaryRule();
   const updateMutation = useUpdateSalaryRule();
   const statusMutation = useUpdateSalaryRuleStatus();
+  const isSaving = createMutation.isPending || updateMutation.isPending;
+  const isPreparingCreate = isNew && isLoadingStructure;
 
   // Populate data when editing
   useEffect(() => {
@@ -85,35 +105,31 @@ export default function SalaryRuleDetailPage() {
       setName(existingRule.name);
       setCode(existingRule.code);
       setCategory(existingRule.category);
-      setSequence(existingRule.sequence);
+      setSequenceInput(String(existingRule.sequence));
       setMethod(existingRule.method);
       setStatus(existingRule.status);
       setFixedAmount(existingRule.fixedAmount || '');
       setPercentageRate(existingRule.percentageRate || '');
-      setPercentageBase(existingRule.percentageBase || 'BASIC');
+      setPercentageBase(existingRule.percentageBase || '');
       setFormula(existingRule.formula || '');
     } else if (isNew && initialStructureId) {
       setSelectedStructureId(initialStructureId);
+      setSequenceInput(null);
     }
   }, [existingRule, isNew, initialStructureId]);
 
-  // Set default next sequence when creating a new rule in a structure
-  useEffect(() => {
-    if (isNew && currentStructure?.rules?.length) {
-      const maxSeq = Math.max(...currentStructure.rules.map((r) => r.sequence));
-      setSequence(maxSeq + 10);
-    }
-  }, [isNew, currentStructure]);
-
   // Calculate available earlier active rule codes for base / formula selection
   const earlierActiveRules = (currentStructure?.rules || []).filter(
-    (r) => r.status === 'ACTIVE' && r.sequence < sequence && r.code !== code
+    (r) => r.status === 'ACTIVE' && r.sequence < Number(sequence) &&
+      r.id !== existingRule?.id && r.code !== code.trim().toUpperCase()
   );
 
   const availableIdentifiers = [
     ...SalaryFormulaBuiltinValues,
     ...earlierActiveRules.map((r) => r.code),
   ];
+  const hasAvailableBase = availableIdentifiers.includes(percentageBase);
+  const percentageBaseValue = hasAvailableBase || status === 'INACTIVE' ? percentageBase : '';
 
   const handleInsertIdentifier = (ident: string) => {
     if (!isManagerOrAdmin) return;
@@ -141,15 +157,17 @@ export default function SalaryRuleDetailPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isManagerOrAdmin || isSaving || isPreparingCreate) return;
     setFeedbackError(null);
     setFeedbackSuccess(null);
+    setSaveError(null);
 
     if (!selectedStructureId) {
-      setFeedbackError('Please select a Salary Structure');
+      setSaveError('Select a salary structure.');
       return;
     }
 
-    const payload = {
+    const result = SalaryRuleInputSchema.safeParse({
       name: name.trim(),
       code: code.trim().toUpperCase(),
       category,
@@ -157,27 +175,31 @@ export default function SalaryRuleDetailPage() {
       method,
       fixedAmount: method === 'FIXED' ? fixedAmount.trim() : null,
       percentageRate: method === 'PERCENTAGE' ? percentageRate.trim() : null,
-      percentageBase: method === 'PERCENTAGE' ? percentageBase.trim().toUpperCase() : null,
+      percentageBase: method === 'PERCENTAGE' ? percentageBaseValue : null,
       formula: method === 'FORMULA' ? formula.trim() : null,
       status,
-    };
+    });
+    if (!result.success) {
+      setSaveError(result.error.issues[0].message);
+      return;
+    }
 
     try {
       if (isNew) {
         const created = await createMutation.mutateAsync({
           structureId: selectedStructureId,
-          input: payload,
+          input: result.data,
         });
         navigate(`/payroll/rules/${created.id}`);
       } else if (id) {
         await updateMutation.mutateAsync({
           id,
-          input: payload,
+          input: result.data,
         });
         setFeedbackSuccess('Salary rule updated successfully');
       }
-    } catch (err: any) {
-      setFeedbackError(err.message || 'Failed to save salary rule');
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Failed to save salary rule');
     }
   };
 
@@ -228,11 +250,6 @@ export default function SalaryRuleDetailPage() {
                   <h1 className="text-xl font-display font-bold text-navy">
                     {isNew ? 'Create Salary Rule' : `Rule: ${existingRule?.name || code}`}
                   </h1>
-                  <p className="text-slate text-xs mt-0.5">
-                    {isNew
-                      ? 'Configure a new computation or fixed allowance rule for a salary structure.'
-                      : `Configured under structure "${existingRule?.salaryStructure.name}".`}
-                  </p>
                 </div>
               </div>
 
@@ -286,22 +303,31 @@ export default function SalaryRuleDetailPage() {
             )}
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
+            <form noValidate onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
               {/* Structure Selection */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-xs font-semibold text-slate uppercase tracking-wider mb-2">
+                  <label htmlFor="salary-rule-structure" className="block text-xs font-semibold text-slate uppercase tracking-wider mb-2">
                     Salary Structure <span className="text-rose-500">*</span>
                   </label>
                   {isNew ? (
                     <select
+                      id="salary-rule-structure"
                       required
                       value={selectedStructureId}
-                      onChange={(e) => setSelectedStructureId(e.target.value)}
+                      onChange={(e) => {
+                        setSelectedStructureId(e.target.value);
+                        setSequenceInput(null);
+                        setPercentageBase('');
+                        setSaveError(null);
+                      }}
                       className="w-full px-3.5 py-2 border border-border rounded-lg text-sm bg-white text-navy focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
                     >
                       <option value="">Select Salary Structure...</option>
-                      {structuresData?.items.map((s) => (
+                      {currentStructure && !structureOptions.some((s) => s.id === currentStructure.id) && (
+                        <option value={currentStructure.id}>{currentStructure.name} ({currentStructure.status})</option>
+                      )}
+                      {structureOptions.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.name} ({s.status})
                         </option>
@@ -309,6 +335,7 @@ export default function SalaryRuleDetailPage() {
                     </select>
                   ) : (
                     <input
+                      id="salary-rule-structure"
                       type="text"
                       disabled
                       value={existingRule?.salaryStructure.name || ''}
@@ -336,10 +363,11 @@ export default function SalaryRuleDetailPage() {
               {/* Name, Code, Category, Sequence */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate uppercase tracking-wider mb-2">
+                  <label htmlFor="salary-rule-name" className="block text-xs font-semibold text-slate uppercase tracking-wider mb-2">
                     Rule Name <span className="text-rose-500">*</span>
                   </label>
                   <input
+                    id="salary-rule-name"
                     type="text"
                     required
                     disabled={!isManagerOrAdmin}
@@ -351,10 +379,11 @@ export default function SalaryRuleDetailPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate uppercase tracking-wider mb-2">
+                  <label htmlFor="salary-rule-code" className="block text-xs font-semibold text-slate uppercase tracking-wider mb-2">
                     Rule Code <span className="text-rose-500">*</span>
                   </label>
                   <input
+                    id="salary-rule-code"
                     type="text"
                     required
                     disabled={!isManagerOrAdmin}
@@ -366,17 +395,18 @@ export default function SalaryRuleDetailPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate uppercase tracking-wider mb-2">
+                  <label htmlFor="salary-rule-sequence" className="block text-xs font-semibold text-slate uppercase tracking-wider mb-2">
                     Sequence <span className="text-rose-500">*</span>
                   </label>
                   <input
+                    id="salary-rule-sequence"
                     type="number"
                     required
                     min={1}
-                    max={1000000}
+                    max={MAX_RULE_SEQUENCE}
                     disabled={!isManagerOrAdmin}
                     value={sequence}
-                    onChange={(e) => setSequence(parseInt(e.target.value, 10) || 10)}
+                    onChange={(e) => setSequenceInput(e.target.value)}
                     className="w-full px-3.5 py-2 border border-border rounded-lg text-sm text-navy focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent disabled:bg-surface"
                   />
                 </div>
@@ -461,11 +491,12 @@ export default function SalaryRuleDetailPage() {
                 {method === 'PERCENTAGE' && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-slate uppercase tracking-wider mb-1.5">
+                      <label htmlFor="salary-rule-rate" className="block text-xs font-semibold text-slate uppercase tracking-wider mb-1.5">
                         Percentage Rate (%) <span className="text-rose-500">*</span>
                       </label>
                       <div className="relative">
                         <input
+                          id="salary-rule-rate"
                           type="text"
                           required
                           disabled={!isManagerOrAdmin}
@@ -481,16 +512,21 @@ export default function SalaryRuleDetailPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate uppercase tracking-wider mb-1.5">
+                      <label htmlFor="salary-rule-base" className="block text-xs font-semibold text-slate uppercase tracking-wider mb-1.5">
                         Percentage Base <span className="text-rose-500">*</span>
                       </label>
                       <select
+                        id="salary-rule-base"
                         required
                         disabled={!isManagerOrAdmin}
-                        value={percentageBase}
+                        value={percentageBaseValue}
                         onChange={(e) => setPercentageBase(e.target.value)}
                         className="w-full px-3.5 py-2 border border-border rounded-lg font-mono text-sm bg-white text-navy focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent disabled:bg-surface"
                       >
+                        <option value="">Select a base</option>
+                        {percentageBaseValue && !hasAvailableBase && (
+                          <option value={percentageBaseValue}>{percentageBaseValue} (unavailable for active rules)</option>
+                        )}
                         <optgroup label="Built-in Identifiers">
                           {SalaryFormulaBuiltinValues.map((builtin) => (
                             <option key={builtin} value={builtin}>
@@ -557,6 +593,11 @@ export default function SalaryRuleDetailPage() {
               </div>
 
               {/* Form Action Buttons */}
+              {saveError && (
+                <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+                  {saveError}
+                </p>
+              )}
               {isManagerOrAdmin && (
                 <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
                   <Link
@@ -571,15 +612,15 @@ export default function SalaryRuleDetailPage() {
                   </Link>
                   <button
                     type="submit"
-                    disabled={createMutation.isPending || updateMutation.isPending}
+                    disabled={isSaving || isPreparingCreate}
                     className="inline-flex items-center gap-2 px-5 py-2 bg-navy hover:bg-navy/90 text-white text-xs font-semibold rounded-lg shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
-                    {createMutation.isPending || updateMutation.isPending ? (
+                    {isSaving ? (
                       <RefreshCw className="w-4 h-4 animate-spin" />
                     ) : (
                       <Save className="w-4 h-4" />
                     )}
-                    {isNew ? 'Create Salary Rule' : 'Save Changes'}
+                    {isSaving ? 'Saving…' : isNew ? 'Create Salary Rule' : 'Save Changes'}
                   </button>
                 </div>
               )}

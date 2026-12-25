@@ -160,12 +160,11 @@ export function useUpdateSalaryRuleConfiguration() {
       structureId: string;
       input: SalaryRuleConfigurationInput;
     }) => api.updateSalaryRuleConfiguration(structureId, input),
-    onSuccess: (_, variables) => {
+    onSuccess: (structure, { structureId }) => {
+      const detailKey = salaryConfigKeys.structureDetail(structureId);
+      queryClient.setQueryData(detailKey, structure);
       queryClient.invalidateQueries({ queryKey: salaryConfigKeys.allRules });
       queryClient.invalidateQueries({ queryKey: salaryConfigKeys.allStructures });
-      queryClient.invalidateQueries({
-        queryKey: salaryConfigKeys.structureDetail(variables.structureId),
-      });
     },
   });
 }

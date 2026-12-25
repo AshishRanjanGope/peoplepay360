@@ -2,13 +2,16 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { GradientCard } from '@/components/ui/GradientCard';
 import { useAuth } from '@/context/AuthContext';
+import { ChevronDown, Play } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { login, isLoading, error, clearError } = useAuth();
+  const { demoAccounts: accounts, login, isLoading, error, clearError } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [expanded, setExpanded] = useState(false);
+
 
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/employees';
   const isValid = email.trim().length > 0 && password.length > 0;
@@ -17,7 +20,11 @@ export default function Login() {
     e.preventDefault();
     if (!isValid || isLoading) return;
 
-    const loggedInUser = await login(email, password);
+    await signIn(email, password);
+  };
+
+  const signIn = async (address: string, secret?: string) => {
+    const loggedInUser = await login(address, secret);
     if (loggedInUser) {
       if (loggedInUser.role === 'EMPLOYEE') {
         const dest = loggedInUser.employeeId
@@ -25,7 +32,7 @@ export default function Login() {
           : '/employees/me';
         navigate(dest, { replace: true });
       } else {
-        navigate(from, { replace: true });
+        navigate(secret === undefined ? '/dashboard' : from, { replace: true });
       }
     }
   };
@@ -60,7 +67,7 @@ export default function Login() {
 
       {/* Right Panel (Login Form) */}
       <div className="flex-1 flex items-center justify-center p-4 lg:p-8">
-        <GradientCard className="w-full max-w-[460px] overflow-hidden">
+        <GradientCard className="demo-enter w-full max-w-[460px] overflow-hidden">
           {/* Header Band */}
           <div className="bg-surface border-b border-border px-4 py-3 relative z-30 flex items-center justify-between">
             <span className="text-sm font-medium text-mutedText">HR Portal</span>
@@ -144,6 +151,34 @@ export default function Login() {
                 )}
               </button>
             </form>
+
+            {accounts.length > 0 && (
+              <div className="mt-5" onKeyDown={event => {
+                if (event.key === 'Escape') {
+                  setExpanded(false);
+                  event.currentTarget.querySelector('button')?.focus();
+                }
+              }}>
+                <button type="button" aria-expanded={expanded} disabled={isLoading}
+                  onClick={() => setExpanded(!expanded)}
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-accent/30 bg-accent/5 font-semibold text-accent hover:bg-accent/10">
+                  <Play size={16} /> Demo login
+                  <ChevronDown size={17} className={expanded ? 'rotate-180' : ''} />
+                </button>
+                {expanded && (
+                  <div className="demo-enter mt-2 rounded-xl border border-border p-1 shadow-sm">
+                    {accounts.map(account => (
+                      <button type="button" key={account.email} disabled={isLoading}
+                        onClick={() => void signIn(account.email)}
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm text-navy hover:bg-accent/10 focus-visible:bg-accent/10">
+                        <strong>{account.label}</strong>
+                        <span className="block text-xs text-mutedText">{account.email}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="mt-8">
               <hr className="border-border mb-6" />

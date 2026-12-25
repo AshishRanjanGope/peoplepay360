@@ -8,6 +8,7 @@ import { errorHandler } from './errors/error-handler.js';
 
 export function createApp(): Express {
   const app = express();
+  if (env.TRUST_PROXY === 'true') app.set('trust proxy', 1);
 
   app.use(
     cors({
